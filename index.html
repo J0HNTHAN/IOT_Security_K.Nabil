@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT Security – Interactive Quiz Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1a2744;
+  --accent:#2563eb;
+  --accent-light:#dbeafe;
+  --success:#16a34a;
+  --success-light:#dcfce7;
+  --danger:#dc2626;
+  --danger-light:#fee2e2;
+  --warning:#d97706;
+  --warning-light:#fef3c7;
+  --surface:#ffffff;
+  --surface2:#f8fafc;
+  --surface3:#f1f5f9;
+  --border:#e2e8f0;
+  --text:#0f172a;
+  --text2:#475569;
+  --text3:#94a3b8;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 25px rgba(0,0,0,.1),0 4px 10px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 40%,#1a2744 100%);
+  min-height:100vh;
+  color:var(--text);
+}
+.app-shell{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+
+/* ─── HEADER ─────────────────────────────── */
+.header{
+  text-align:center;
+  padding:48px 0 36px;
+  color:#fff;
+}
+.header .badge{
+  display:inline-block;
+  background:rgba(37,99,235,.3);
+  border:1px solid rgba(37,99,235,.5);
+  color:#93c5fd;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  padding:5px 14px;
+  border-radius:100px;
+  margin-bottom:20px;
+}
+.header h1{
+  font-family:'Source Serif 4',serif;
+  font-size:clamp(28px,5vw,44px);
+  font-weight:600;
+  color:#fff;
+  line-height:1.15;
+  margin-bottom:12px;
+}
+.header h1 span{color:#60a5fa}
+.header p{
+  color:#94a3b8;
+  font-size:15px;
+  max-width:480px;
+  margin:0 auto;
+}
+
+/* ─── SHEET SELECTOR ─────────────────────── */
+.sheet-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin-bottom:32px;
+}
+.sheet-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--radius);
+  padding:18px;
+  cursor:pointer;
+  transition:all .2s;
+  text-align:left;
+  color:#fff;
+}
+.sheet-card:hover{
+  background:rgba(37,99,235,.2);
+  border-color:rgba(37,99,235,.5);
+  transform:translateY(-2px);
+}
+.sheet-card.active{
+  background:rgba(37,99,235,.3);
+  border-color:#2563eb;
+}
+.sheet-card .num{
+  font-size:11px;
+  color:#60a5fa;
+  font-weight:500;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.sheet-card .title{
+  font-size:13px;
+  font-weight:500;
+  color:#e2e8f0;
+  line-height:1.4;
+}
+.sheet-card .count{
+  font-size:12px;
+  color:#64748b;
+  margin-top:6px;
+}
+
+/* ─── MAIN CARD ──────────────────────────── */
+.quiz-card{
+  background:var(--surface);
+  border-radius:16px;
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+.quiz-header{
+  background:var(--primary);
+  padding:20px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.quiz-title{
+  color:#fff;
+  font-size:15px;
+  font-weight:500;
+  font-family:'Source Serif 4',serif;
+}
+.quiz-meta{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  background:rgba(255,255,255,.1);
+  color:#cbd5e1;
+  padding:4px 10px;
+  border-radius:100px;
+  white-space:nowrap;
+}
+
+/* ─── PROGRESS ───────────────────────────── */
+.progress-wrap{
+  padding:14px 28px 0;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+}
+.progress-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+.progress-label{font-size:12px;color:var(--text2);min-width:110px}
+.progress-bar{
+  flex:1;
+  height:6px;
+  background:var(--surface3);
+  border-radius:3px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,#2563eb,#60a5fa);
+  border-radius:3px;
+  transition:width .4s ease;
+}
+.progress-pct{font-size:12px;font-weight:500;color:var(--accent);min-width:32px;text-align:right}
+
+/* ─── QUESTION AREA ──────────────────────── */
+.question-area{padding:28px 28px 20px}
+.q-type-badge{
+  display:inline-block;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border-radius:4px;
+  margin-bottom:10px;
+}
+.q-type-mcq{background:var(--accent-light);color:var(--accent)}
+.q-type-essay{background:#f3e8ff;color:#7c3aed}
+.q-num{
+  font-size:11px;
+  color:var(--text3);
+  font-weight:500;
+  margin-bottom:6px;
+}
+.q-text{
+  font-family:'Source Serif 4',serif;
+  font-size:17px;
+  font-weight:400;
+  color:var(--text);
+  line-height:1.6;
+  margin-bottom:24px;
+}
+
+/* ─── MCQ OPTIONS ────────────────────────── */
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.opt{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:13px 16px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:all .18s;
+  background:var(--surface);
+}
+.opt:hover:not(.disabled){
+  border-color:var(--accent);
+  background:var(--accent-light);
+}
+.opt-letter{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  border:1.5px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  font-weight:600;
+  color:var(--text2);
+  flex-shrink:0;
+  transition:all .18s;
+  font-family:'JetBrains Mono',monospace;
+}
+.opt-text{font-size:14px;color:var(--text);line-height:1.5;padding-top:2px}
+.opt.correct{border-color:var(--success);background:var(--success-light)}
+.opt.correct .opt-letter{background:var(--success);color:#fff;border-color:var(--success)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-light)}
+.opt.wrong .opt-letter{background:var(--danger);color:#fff;border-color:var(--danger)}
+.opt.revealed-correct{border-color:var(--success);background:#f0fdf4}
+.opt.revealed-correct .opt-letter{border-color:var(--success);color:var(--success)}
+.opt.disabled{cursor:default}
+
+/* ─── ESSAY AREA ─────────────────────────── */
+.essay-area{margin-bottom:20px}
+.essay-area textarea{
+  width:100%;
+  min-height:120px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  color:var(--text);
+  resize:vertical;
+  background:var(--surface2);
+  transition:border-color .2s;
+  line-height:1.6;
+}
+.essay-area textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.model-answer{
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:1.5px solid #86efac;
+  border-radius:var(--radius);
+  padding:16px 18px;
+  margin-top:14px;
+}
+.model-answer-label{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--success);
+  margin-bottom:8px;
+}
+.model-answer-text{
+  font-size:14px;
+  color:#166534;
+  line-height:1.65;
+  font-family:'Source Serif 4',serif;
+}
+
+/* ─── FEEDBACK ───────────────────────────── */
+.feedback{
+  padding:12px 16px;
+  border-radius:var(--radius);
+  font-size:13px;
+  font-weight:500;
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.feedback.correct{background:var(--success-light);color:var(--success);border:1px solid #86efac}
+.feedback.wrong{background:var(--danger-light);color:var(--danger);border:1px solid #fca5a5}
+
+/* ─── BUTTONS ────────────────────────────── */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 20px;
+  border-radius:var(--radius);
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  border:none;
+  transition:all .18s;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#1d4ed8;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1.5px solid var(--border)}
+.btn-secondary:hover{background:var(--surface3);color:var(--text)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-ghost{background:transparent;color:var(--text3);border:1.5px solid var(--border)}
+.btn-ghost:hover{color:var(--text2);background:var(--surface2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ─── RESULTS ────────────────────────────── */
+.results-panel{padding:28px}
+.results-header{text-align:center;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.score-ring{
+  width:120px;height:120px;
+  margin:0 auto 16px;
+  position:relative;
+}
+.score-ring svg{width:100%;height:100%}
+.score-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-big{font-size:26px;font-weight:600;color:var(--text)}
+.score-total{font-size:12px;color:var(--text3)}
+.grade-label{
+  font-size:22px;
+  font-weight:600;
+  font-family:'Source Serif 4',serif;
+  margin-bottom:6px;
+}
+.grade-sub{font-size:14px;color:var(--text2)}
+
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:24px;
+}
+.stat-box{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px;
+  text-align:center;
+}
+.stat-val{font-size:22px;font-weight:600;margin-bottom:4px}
+.stat-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.stat-correct .stat-val{color:var(--success)}
+.stat-wrong .stat-val{color:var(--danger)}
+.stat-skip .stat-val{color:var(--warning)}
+
+.review-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;max-height:350px;overflow-y:auto}
+.review-item{
+  padding:12px 16px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  font-size:13px;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.review-item.r-ok{border-color:#86efac;background:#f0fdf4}
+.review-item.r-bad{border-color:#fca5a5;background:#fef2f2}
+.review-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.review-q{font-weight:500;color:var(--text);line-height:1.4;flex:1}
+.review-ans{color:var(--text2);font-size:12px;margin-top:3px}
+
+/* ─── NAVIGATION ─────────────────────────── */
+.nav-footer{
+  background:var(--surface2);
+  border-top:1px solid var(--border);
+  padding:14px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.nav-counter{font-size:13px;color:var(--text2)}
+
+/* ─── CODE ───────────────────────────────── */
+.code-block{
+  background:#0f172a;
+  border-radius:var(--radius);
+  padding:16px;
+  margin:12px 0;
+  overflow-x:auto;
+}
+.code-block code{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12.5px;
+  color:#e2e8f0;
+  line-height:1.7;
+  white-space:pre;
+}
+.kw{color:#60a5fa}
+.str{color:#86efac}
+.cmt{color:#64748b}
+.fn{color:#c084fc}
+.num{color:#fb923c}
+
+/* ─── TOAST ──────────────────────────────── */
+.toast{
+  position:fixed;
+  top:20px;right:20px;
+  background:var(--primary);
+  color:#fff;
+  padding:12px 20px;
+  border-radius:var(--radius);
+  font-size:14px;
+  font-weight:500;
+  box-shadow:var(--shadow-lg);
+  z-index:1000;
+  opacity:0;
+  transform:translateX(40px);
+  transition:all .3s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(0)}
+
+/* ─── RESPONSIVE ─────────────────────────── */
+@media(max-width:600px){
+  .quiz-header{padding:14px 16px}
+  .question-area{padding:18px 16px 14px}
+  .nav-footer{padding:12px 16px}
+  .stats-row{grid-template-columns:1fr 1fr;gap:8px}
+  .results-panel{padding:18px}
+}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="badge">IoT Security · ITS804/ITN804 · Spring 2026</div>
+  <h1>IoT Security<br><span>Quiz Platform</span></h1>
+  <p>Interactive revision sheets for 4th Year Information Technology. Choose a tutorial to begin.</p>
+</div>
+
+<!-- SHEET SELECTOR -->
+<div class="sheet-grid" id="sheetGrid"></div>
+
+<!-- QUIZ CARD -->
+<div class="quiz-card" id="quizCard">
+  <div class="quiz-header">
+    <span class="quiz-title" id="quizTitle">–</span>
+    <div class="quiz-meta">
+      <span class="pill" id="qCountPill">0 questions</span>
+      <span class="pill" id="shufflePill">🔀 Shuffled</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-row">
+      <span class="progress-label">Progress</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+  </div>
+
+  <!-- QUESTION VIEW -->
+  <div id="questionView">
+    <div class="question-area">
+      <div>
+        <span class="q-type-badge" id="qTypeBadge">MCQ</span>
+        <div class="q-num" id="qNum">Question 1</div>
+        <div class="q-text" id="qText">–</div>
+      </div>
+      <!-- MCQ options -->
+      <div class="options hidden" id="optionsArea"></div>
+      <!-- Essay area -->
+      <div class="essay-area hidden" id="essayArea">
+        <textarea id="essayInput" placeholder="اكتب إجابتك هنا…"></textarea>
+        <div class="model-answer hidden" id="modelAnswer">
+          <div class="model-answer-label">✦ Model Answer</div>
+          <div class="model-answer-text" id="modelAnswerText">–</div>
+        </div>
+      </div>
+      <!-- Code analysis display -->
+      <div class="hidden" id="codeDisplay"></div>
+      <!-- Feedback -->
+      <div class="feedback hidden" id="feedback"></div>
+    </div>
+    <div class="nav-footer">
+      <span class="nav-counter" id="navCounter">1 / 1</span>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnPrev" onclick="prevQ()">← Prev</button>
+        <button class="btn btn-primary" id="btnCheck" onclick="checkAnswer()">Check Answer</button>
+        <button class="btn btn-secondary hidden" id="btnReveal" onclick="revealEssay()">Show Model Answer</button>
+        <button class="btn btn-secondary" id="btnNext" onclick="nextQ()">Next →</button>
+        <button class="btn btn-success hidden" id="btnFinish" onclick="showResults()">Finish & Score</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div id="resultsView" class="hidden">
+    <div class="results-panel">
+      <div class="results-header">
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+            <circle id="scoreArc" cx="60" cy="60" r="52" fill="none" stroke="#2563eb" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"
+              transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s ease"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-big" id="scoreBig">0</div>
+            <div class="score-total" id="scoreTotal">/ 0</div>
+          </div>
+        </div>
+        <div class="grade-label" id="gradeLabel">–</div>
+        <div class="grade-sub" id="gradeSub">–</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box stat-correct">
+          <div class="stat-val" id="statCorrect">0</div>
+          <div class="stat-lbl">Correct</div>
+        </div>
+        <div class="stat-box stat-wrong">
+          <div class="stat-val" id="statWrong">0</div>
+          <div class="stat-lbl">Wrong</div>
+        </div>
+        <div class="stat-box stat-skip">
+          <div class="stat-val" id="statSkip">0</div>
+          <div class="stat-lbl">Skipped</div>
+        </div>
+      </div>
+
+      <div id="reviewList" class="review-list"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="restartSameSheet()">↺ Retry (Shuffled)</button>
+        <button class="btn btn-secondary" onclick="backToMenu()">← All Sheets</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   DATA — ALL SHEETS
+   ================================================================ */
+const SHEETS = [
+{
+  id:"revision",
+  title:"Revision – Comprehensive MCQ",
+  subtitle:"Tutorial: Revision",
+  questions:[
+    /* ── PART I MCQ ── */
+    {type:"mcq",text:"Asymmetric crypto uses:",opts:["One shared key","No keys","Public key + private key","Only passwords"],answer:2},
+    {type:"mcq",text:"Signed firmware updates are important because they:",opts:["Reduce file size","Ensure updates come from the real manufacturer and were not modified","Increase battery drain","Remove the need for authentication"],answer:1},
+    {type:"mcq",text:"Why must IoT security be end-to-end?",opts:["Attacks only happen in the cloud","Security must cover Device → Network → Cloud → App → Operations","Only the app layer is important","Only the device layer is important"],answer:1},
+    {type:"mcq",text:"STRIDE \"D\" stands for:",opts:["Debugging","Denial of Service","Data Storage","Device Discovery"],answer:1},
+    {type:"mcq",text:"MQTT communication style is:",opts:["File transfer","Publish/Subscribe","Email-based","Peer-to-peer only"],answer:1},
+    {type:"mcq",text:"\"Hardcoded secret\" means:",opts:["A key stored safely in secure hardware","A password/key written directly inside the source code","A key stored only in the cloud","A key that changes daily automatically"],answer:1},
+    {type:"mcq",text:"The main crypto goals are:",opts:["Speed, cost, size","Confidentiality, integrity, authentication","Wi-Fi, BLE, Zigbee","Password, username, email"],answer:1},
+    {type:"mcq",text:"In IoT systems, telemetry usually means:",opts:["Server → device actions","Device → server measurements","Device reset","User login"],answer:1},
+    {type:"mcq",text:"In threat modeling, an asset is:",opts:["A type of attack","Something valuable to protect","A bug in code","A firewall rule"],answer:1},
+    {type:"mcq",text:"What is the best definition of IoT security?",opts:["Protecting only cloud databases from hackers","Protecting devices that sense, communicate, and sometimes act on the physical world","Protecting smartphones from malware only","Protecting internet browsers from phishing"],answer:1},
+    {type:"mcq",text:"\"Fail-safe behavior\" means:",opts:["Continue operation even with unsafe configuration","If something is wrong, refuse unsafe actions and use safe defaults","Delete all files","Turn off validation"],answer:1},
+    {type:"mcq",text:"TLS mainly provides:",opts:["Compression","Encryption + integrity + authentication","Larger packets","Faster CPU"],answer:1},
+    {type:"mcq",text:"A trust boundary is:",opts:["A cable between sensors","A place where trust level changes","A router brand","A database table"],answer:1},
+    {type:"mcq",text:"Digital signatures provide:",opts:["Confidentiality only","Integrity + authentication","Faster Wi-Fi","Bigger storage"],answer:1},
+    {type:"mcq",text:"Which is the correct typical IoT architecture order (end-to-end view)?",opts:["Cloud → Device → App → Network → Operations","Device → Network → Cloud → App → Operations","App → Cloud → Network → Device → Operations","Operations → Device → Cloud → Network → App"],answer:1},
+    {type:"mcq",text:"Firmware is best described as:",opts:["A mobile app","Software running inside the device stored in flash","A cloud database","A network cable"],answer:1},
+    {type:"mcq",text:"BLE is mainly used for:",opts:["Long-range city networks","Short-range communication and device onboarding","Cloud databases","Satellite internet"],answer:1},
+    {type:"mcq",text:"Risk is mainly about:",opts:["Only impact","Only likelihood","Likelihood and impact together","Device cost"],answer:2},
+    {type:"mcq",text:"A hash function is mainly used for:",opts:["Hiding data so nobody reads it","Detecting changes (integrity)","Creating Wi-Fi connection","Increasing battery life"],answer:1},
+    {type:"mcq",text:"Which goal is MOST related to keeping devices/services working during overload or DoS attacks?",opts:["Confidentiality","Availability","Integrity","Safety"],answer:1},
+    {type:"mcq",text:"The best summary of device physical security is:",opts:["Physical access never matters","Physical access can bypass software controls, so reduce and protect physical attack paths","Only network threats exist","TLS prevents physical attacks"],answer:1},
+    {type:"mcq",text:"Network segmentation means:",opts:["Faster internet","Split network into zones","Disable passwords","One flat network for all"],answer:1},
+    {type:"mcq",text:"If likelihood = 3 and impact = 2, the risk score is:",opts:["5","6","8","9"],answer:1},
+    {type:"mcq",text:"If you change one character in a message, the SHA-256 hash will:",opts:["Stay similar","Change completely","Become shorter","Become readable text"],answer:1},
+    {type:"mcq",text:"Which baseline control directly helps prevent running malicious firmware permanently on a device?",opts:["Segmentation","Secure boot and signed firmware","Monitoring and logging","Vulnerability management process"],answer:1},
+    {type:"mcq",text:"A security event log is useful because it:",opts:["Makes device faster","Provides evidence of attacks and failures (audit trail)","Replaces encryption","Removes the need for authentication"],answer:1},
+    {type:"mcq",text:"A secure channel is mainly needed to protect data:",opts:["Stored in flash","While traveling on the network","After deletion","Only in RAM"],answer:1},
+    {type:"mcq",text:"STRIDE \"S\" stands for:",opts:["Security","Spoofing","Scanning","Switching"],answer:1},
+    {type:"mcq",text:"Confidentiality means:",opts:["Data cannot be changed","Only authorized parties can read data","Everyone can read data","Data is always public"],answer:1},
+    {type:"mcq",text:"Which security goal focuses on preventing attackers from reading private data (video, location, health)?",opts:["Integrity","Availability","Confidentiality","Auditability"],answer:2},
+    {type:"mcq",text:"A \"safe default\" security rule means:",opts:["Allow everything by default","Deny risky actions unless explicitly allowed","Disable updates","Use default passwords"],answer:1},
+    {type:"mcq",text:"In MQTT, the broker is:",opts:["The sensor","The server that routes messages","The router","The mobile app"],answer:1},
+    {type:"mcq",text:"A vulnerability is best described as:",opts:["A weak point that can be exploited","The attacker's goal","The final damage","A security patch"],answer:0},
+    {type:"mcq",text:"HMAC is used for:",opts:["Confidentiality","Integrity + authenticity with shared key","Compression","Creating device IDs"],answer:1},
+    {type:"mcq",text:"Which attacker motivation is correctly matched?",opts:["Botnets → to improve user privacy","Spying → to invade privacy using cameras/sensors","Sabotage → to increase service availability","Money → to reduce legal compliance risk"],answer:1},
+    {type:"mcq",text:"\"Rollback protection\" prevents:",opts:["Firmware signing","Downgrading to an old vulnerable firmware version","Encrypting data","Updating certificates"],answer:1},
+    {type:"mcq",text:"A replay attack means the attacker:",opts:["Records a valid message and sends it again later","Deletes the message","Compresses the message","Creates a new key"],answer:0},
+    {type:"mcq",text:"STRIDE \"I\" stands for:",opts:["Injection","Information Disclosure","Inspection","Initialization"],answer:1},
+    {type:"mcq",text:"Symmetric crypto uses:",opts:["Two different keys","One shared key","Only public keys","No keys"],answer:1},
+    {type:"mcq",text:"Which is NOT a common reason IoT is hard to secure?",opts:["Limited CPU/RAM/power","Devices staying deployed for many years","Devices are always protected in locked server rooms","Physical exposure (tampering, theft, reset)"],answer:2},
+    {type:"mcq",text:"Input validation means:",opts:["Accept any input to avoid errors","Check type, range, and format before using input","Remove encryption","Ignore user data"],answer:1},
+    {type:"mcq",text:"In IoT systems, commands usually mean:",opts:["Device → server readings","Server/app → device actions","Router → cloud logs","File encryption"],answer:1},
+    {type:"mcq",text:"A threat is:",opts:["A protection method","A weakness","A harmful event/action that could happen","A device setting"],answer:2},
+    {type:"mcq",text:"Integrity means:",opts:["Only the receiver can read the message","Message changes can be detected","Device is always online","Password is hidden"],answer:1},
+    {type:"mcq",text:"Why is IoT security \"special\" compared to normal IT security?",opts:["IoT devices never use networks","IoT security is only about privacy","IoT connects digital systems to the physical world, so failures can cause real-world impact","IoT devices cannot be attacked"],answer:2},
+    {type:"mcq",text:"Secure boot means:",opts:["Device boots faster","Device runs only trusted/verified firmware","Device never needs updates","Device uses BLE only"],answer:1},
+    {type:"mcq",text:"A publisher in MQTT:",opts:["Receives only","Sends messages to a topic","Generates certificates","Blocks traffic"],answer:1},
+    {type:"mcq",text:"STRIDE \"E\" stands for:",opts:["Encryption","Elevation of Privilege","Endpoint","Evaluation"],answer:1},
+    {type:"mcq",text:"Hashing is:",opts:["Reversible","One-way","Always secret-key based","Same as encryption"],answer:1},
+    {type:"mcq",text:"Which secure-by-design principle means \"give only the permissions truly needed\"?",opts:["Patchability","Defense in depth","Least privilege","Fail safely"],answer:2},
+    /* ── PART II WRITTEN ── */
+    {type:"essay",text:"What is encryption? Explain it in simple words.",model:"Encryption hides data by transforming it into an unreadable form using a key, and can be reversed (decrypted) with the correct key. Example: AES encrypts messages so only the holder of the secret key can read them."},
+    {type:"essay",text:"Explain what IoT security is, and mention one example of an actuator (locks, motors, or alarms).",model:"IoT security protects devices that sense the environment, communicate over networks, and sometimes act on the physical world through actuators like locks, motors, or alarms. One example of an actuator is a smart lock that can be opened or closed remotely."},
+    {type:"essay",text:"Explain telemetry and commands with one IoT example for each.",model:"Telemetry: data the device sends to report sensor readings (device → server). Example: a temperature sensor sends temp=25°C every 5 seconds to the cloud. Commands: instructions the server/app sends to the device (server/app → device). Example: a mobile app sends LED=ON or 'unlock' to a smart lock."},
+    {type:"essay",text:"Write one clear definition for each: asset, threat, vulnerability, risk, mitigation.",model:"Asset: something valuable to protect (data, device identity, service, safety). Threat: a harmful action/event that could happen (spoofing, stealing, stopping service). Vulnerability: a weakness that allows a threat to succeed (default password, open port). Risk: how serious it is when a threat can exploit a vulnerability (likelihood × impact). Mitigation: a control that reduces likelihood or impact (TLS, access control, secure boot)."},
+    {type:"essay",text:"Give 3 examples of physical access threats in IoT devices.",model:"1. Reading flash memory to extract firmware and secret keys (Wi-Fi password, tokens, certificates). 2. Using UART/JTAG debug ports to bypass protections, dump memory, or rewrite firmware. 3. Hardware tampering such as modifying sensor signals/wires to send fake readings or forcing a factory reset to re-onboard the device."},
+    {type:"essay",text:"What is hashing? Explain it in simple words.",model:"Hashing creates a one-way digital fingerprint of data. Given any input, a hash function produces a fixed-size output; even a tiny change in the input completely changes the hash. It cannot be reversed, so it is used to detect changes (integrity verification), not to hide data like encryption."},
+    {type:"essay",text:"Why is IoT security special compared to normal computer security?",model:"IoT connects digital systems to the physical world. A security failure can cause real-world harm (e.g., a hacked pacemaker, a compromised industrial robot, or a smart door that unlocks for an attacker). This makes IoT security much higher-stakes than purely digital IT security."},
+    {type:"essay",text:"What does TLS protect, and what does it NOT fix by itself?",model:"TLS protects: confidentiality (encrypts traffic), integrity (detects if messages were modified in transit), and authentication (verifies server identity via certificates; mutual TLS also verifies the client). TLS does NOT fix: weak/stolen credentials, bad authorization/ACL configuration, application logic bugs (e.g., an API granting admin access incorrectly), or DoS attacks (flooding can still overwhelm the server)."},
+    {type:"essay",text:"Explain the 3 goals of secure storage (confidentiality, integrity, access control) with one example each.",model:"Confidentiality: secrets must not be readable by unauthorized parties. Example: the device private key is encrypted in flash so an attacker cannot extract it. Integrity: stored data must not be changed silently. Example: a config file (allow_remote_commands=false) is hash-verified on boot so tampering is detected. Access control: only authorized code/users can read or modify stored data. Example: only the OTA update module can write to the firmware partition; normal application code cannot."},
+    /* ── PART III CODE ANALYSIS ── */
+    {type:"code",text:"What is the function of the following code? Explain in detail.",code:`try:
+  L = int(input("Enter Likelihood (1-3): "))
+  I = int(input("Enter Impact (1-3): "))
+  if L not in (1, 2, 3) or I not in (1, 2, 3):
+      print("Invalid input")
+  else:
+      score = L * I
+      if score <= 2:
+          priority = "Low"; action = "Monitor"
+      elif score <= 4:
+          priority = "Medium"; action = "Fix Soon"
+      else:
+          priority = "High"; action = "Fix Now"
+      print(f"Risk Score = {score} | Priority = {priority} | Action = {action}")
+except ValueError:
+  print("Invalid input (please enter integers only)")`,model:"This is a Risk Scoring Tool. It asks the user to enter Likelihood (1-3) and Impact (1-3), validates the inputs, then computes a Risk Score = Likelihood × Impact. Based on the score it assigns a priority (Low/Medium/High) and a recommended action (Monitor / Fix Soon / Fix Now). The try/except handles non-integer input gracefully."},
+    {type:"code",text:"What is the function of this code, and what does it demonstrate?",code:`import hashlib
+msg1 = "temperature=25"
+msg2 = "temperature=26"  # tiny change
+h1 = hashlib.sha256(msg1.encode("utf-8")).hexdigest()
+h2 = hashlib.sha256(msg2.encode("utf-8")).hexdigest()
+print("Message 1:", msg1)
+print("SHA-256 :", h1)
+print("Message 2:", msg2)
+print("SHA-256 :", h2)
+print("Are hashes equal?", h1 == h2)`,model:"This is a Hashing Demo. It demonstrates the avalanche effect of SHA-256: even a tiny single-character change (25 → 26) in the message produces a completely different 256-bit hash. This shows that hashing is useful for integrity checking — any modification to the data is immediately detectable by comparing hashes."},
+    {type:"code",text:"Read the following MQTT protocol code. What is its primary function?",code:`import paho.mqtt.client as mqtt
+BROKER = "localhost"
+PORT = 1883
+TOPIC = "lab/device7/telemetry"
+
+def on_connect(client, userdata, flags, rc):
+    print("Connected with result code:", rc)
+    client.subscribe(TOPIC)
+
+def on_message(client, userdata, msg):
+    print("Received:", msg.topic, "->", msg.payload.decode())
+
+client = mqtt.Client(client_id="viewer_subscriber")
+client.on_connect = on_connect
+client.on_message = on_message
+client.connect(BROKER, PORT, keepalive=60)
+client.loop_forever()`,model:"This is an MQTT Subscriber. It connects to a local MQTT broker on port 1883, subscribes to the topic 'lab/device7/telemetry', and continuously listens for incoming messages. When a message arrives, it prints the topic and decoded payload. It represents the server-side consumer of device telemetry data."},
+    {type:"code",text:"Explain what this code does and how it applies secure-coding principles.",code:`def apply_pwm(value: int):
+    print("PWM applied:", value)
+
+def get_safe_speed():
+    raw = input("Enter motor speed (0-255): ").strip()
+    speed = 0  # Safe default
+    try:
+        candidate = int(raw)
+        if 0 <= candidate <= 255:
+            speed = candidate
+        else:
+            print("Unsafe speed -> using safe default (0)")
+    except ValueError:
+        print("Invalid input -> using safe default (0)")
+    return speed
+
+speed = get_safe_speed()
+apply_pwm(speed)`,model:"This script controls motor speed securely. It applies two secure-coding principles: (1) Input Validation — checks that the user input is an integer within the valid 0-255 range before using it; (2) Safe Defaults — if the input is missing, non-numeric, or out of range, the motor speed defaults to 0 (safest state) rather than crashing or using an arbitrary value. This prevents unsafe physical behavior caused by bad input."},
+    {type:"code",text:"What is the purpose of executing the following code, and what does it generate?",code:`import json, uuid
+from datetime import datetime
+record = {
+    "device_id": str(uuid.uuid4()),
+    "created_at": datetime.utcnow().isoformat() + "Z",
+    "auth_type": "CERT",
+    "certificate_placeholder": "-----BEGIN CERTIFICATE-----REPLACE_ME-----END CERTIFICATE-----",
+    "psk_placeholder": "REPLACE_ME_IF_PSK",
+    "revoked": False
+}
+with open("device_identity.json", "w", encoding="utf-8") as f:
+    json.dump(record, f, indent=2)
+print("Saved:", "device_identity.json")`,model:"This code generates and saves a Device Identity Record as a JSON file. It creates a unique device ID (UUID4), records the creation timestamp, specifies the authentication type (certificate or PSK), includes placeholder fields for the actual certificate or PSK, and sets a revoked flag to False. This represents the provisioning step of the IoT device lifecycle where each device is given a unique, trackable identity before deployment."},
+    /* ── PART IV WRITE CODE ── */
+    {type:"essay",text:"[Part IV – Q1] Write the specific lines of code to read a file in chunks of 4096 bytes inside a loop, and update the SHA-256 hash value to avoid memory overload when reading large files.",model:`chunk = f.read(4096)
+if not chunk:
+    break
+sha.update(chunk)`},
+    {type:"essay",text:"[Part IV – Q2] Write the specific line of code to generate an HMAC tag for a message using a shared secret key and the SHA-256 algorithm, then convert it to a hex string.",model:"tag = hmac.new(key, message, hashlib.sha256).hexdigest()"},
+    {type:"essay",text:"[Part IV – Q3] Write the specific lines of code to convert a dictionary named 'data' into a JSON string, then publish it as a payload to a specific MQTT TOPIC.",model:`payload = json.dumps(data)
+client.publish(TOPIC, payload)`},
+    {type:"essay",text:"[Part IV – Q4] Write the specific line of code to add authentication to an MQTT client by setting the USERNAME and PASSWORD before establishing the connection.",model:"client.username_pw_set(USERNAME, PASSWORD)"},
+    {type:"essay",text:"[Part IV – Q5] Write the specific lines of code to enable TLS protection for an MQTT client, passing the required certificates, and enforce strict certificate verification to prevent MITM attacks.",model:`client.tls_set(
+    ca_certs=CA_CERT,
+    certfile=CLIENT_CERT,
+    keyfile=CLIENT_KEY,
+    tls_version=ssl.PROTOCOL_TLS_CLIENT
+)
+client.tls_insecure_set(False)`},
+    {type:"essay",text:"[Part IV – Q6] In a Threat Register program, write the specific line of code to sort a list of dictionaries named 'threats' in descending order based on the 'score' key.",model:'threats.sort(key=lambda x: x["score"], reverse=True)'},
+    {type:"essay",text:"[Part IV – Q7] In a secure configuration loader, write the specific lines of code to attempt to open and load JSON data from a path, and if an Exception occurs, use a fail-safe mechanism to return a copy of SAFE_DEFAULTS.",model:`try:
+    with open(path, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+except Exception:
+    print("Config missing/unreadable -> using SAFE DEFAULTS")
+    return SAFE_DEFAULTS.copy()`}
+  ]
+},
+{
+  id:"t5",
+  title:"Tutorial 5: Device, Firmware & Physical Security",
+  subtitle:"ITS804/ITN804 – Spring 2026",
+  questions:[
+    {type:"mcq",text:"Firmware is best described as:",opts:["A mobile app","Software running inside the device stored in flash","A cloud database","A network cable"],answer:1},
+    {type:"mcq",text:"Why is firmware a major security target?",opts:["Because it is never updated","Because controlling firmware means controlling the whole device","Because firmware is always encrypted","Because firmware cannot access sensors"],answer:1},
+    {type:"mcq",text:"A common firmware weakness is:",opts:["Strong input validation","Hardcoded secrets","Signed updates","Secure boot"],answer:1},
+    {type:"mcq",text:"\"Hardcoded secret\" means:",opts:["A key stored safely in secure hardware","A password/key written directly inside the source code","A key stored only in the cloud","A key that changes daily automatically"],answer:1},
+    {type:"mcq",text:"Which is an example of unsafe default?",opts:["Deny remote commands by default","Force password change on first use","Default admin password shared by all devices","Validate all inputs"],answer:2},
+    {type:"mcq",text:"Physical access is dangerous because an attacker can:",opts:["Only read public data","Directly access flash/debug ports and extract secrets","Only slow the Wi-Fi network","Disable TLS remotely"],answer:1},
+    {type:"mcq",text:"A common physical attack interface is:",opts:["HDMI","UART/JTAG debug ports","Speaker","Camera lens"],answer:1},
+    {type:"mcq",text:"\"Hardware root of trust\" means:",opts:["Trusting the user password only","A trusted hardware/ROM starting point used to verify the boot process","Using more RAM","Disabling encryption"],answer:1},
+    {type:"mcq",text:"Secure boot means:",opts:["Device boots faster","Device runs only trusted/verified firmware","Device never needs updates","Device uses BLE only"],answer:1},
+    {type:"mcq",text:"\"Chain of trust\" means:",opts:["One password for all devices","Each boot stage verifies the next stage before running it","Devices share the same Wi-Fi","Storing logs in plain text"],answer:1},
+    {type:"mcq",text:"Signed firmware updates are important because they:",opts:["Reduce file size","Ensure updates come from the real manufacturer and were not modified","Increase battery drain","Remove the need for authentication"],answer:1},
+    {type:"mcq",text:"A firmware update should be rejected if:",opts:["It is large","Its signature verification fails","It contains new features","It uses JSON"],answer:1},
+    {type:"mcq",text:"Secure storage goals include:",opts:["Only faster reads","Confidentiality + integrity + access control","Bigger flash","More sensors"],answer:1},
+    {type:"mcq",text:"Confidentiality in secure storage means:",opts:["Data cannot be read by unauthorized parties","Data cannot be changed","Device is always online","Logs are deleted"],answer:0},
+    {type:"mcq",text:"Integrity in secure storage means:",opts:["Data is always encrypted","Data cannot be modified silently","Data is stored in cloud only","Password is public"],answer:1},
+    {type:"mcq",text:"Access control in secure storage means:",opts:["Anyone can read keys","Only authorized code/users can access stored secrets","Keys are printed to console","Storage is shared with all apps"],answer:1},
+    {type:"mcq",text:"A \"safe default\" security rule means:",opts:["Allow everything by default","Deny risky actions unless explicitly allowed","Disable updates","Use default passwords"],answer:1},
+    {type:"mcq",text:"Input validation means:",opts:["Accept any input to avoid errors","Check type, range, and format before using input","Remove encryption","Ignore user data"],answer:1},
+    {type:"mcq",text:"If motor speed should be 0–255, then speed = 999 is:",opts:["Safe","Unsafe and must be rejected","A valid float","Recommended"],answer:1},
+    {type:"mcq",text:"A good practice for debug logs in production firmware is:",opts:["Keep all debug logs enabled forever","Remove/disable debug logs and never print secrets","Log all passwords for troubleshooting","Print keys on boot"],answer:1},
+    {type:"mcq",text:"Device hardening includes:",opts:["Enabling all ports","Disabling debug interfaces in production","Sharing one key for all devices","Accepting unsigned firmware"],answer:1},
+    {type:"mcq",text:"Why is leaving UART/JTAG enabled risky?",opts:["It slows the CPU","It can allow attackers to read/modify firmware and extract secrets","It increases sensor accuracy","It improves TLS"],answer:1},
+    {type:"mcq",text:"\"Rollback protection\" prevents:",opts:["Firmware signing","Downgrading to an old vulnerable firmware version","Encrypting data","Updating certificates"],answer:1},
+    {type:"mcq",text:"A security event log is useful because it:",opts:["Makes device faster","Provides evidence of attacks and failures (audit trail)","Replaces encryption","Removes the need for authentication"],answer:1},
+    {type:"mcq",text:"A good security event to log is:",opts:["Screen brightness change","Authentication failures","Keyboard layout","Wallpaper change"],answer:1},
+    {type:"mcq",text:"JSON Lines logging means:",opts:["One file per event","One JSON object per line","Only XML format","Binary-only logs"],answer:1},
+    {type:"mcq",text:"\"Fail-safe behavior\" means:",opts:["Continue operation even with unsafe configuration","If something is wrong, refuse unsafe actions and use safe defaults","Delete all files","Turn off validation"],answer:1},
+    {type:"mcq",text:"If the configuration file is missing, the secure choice is to:",opts:["Allow remote commands","Use safe defaults","Disable all security","Print secrets for help"],answer:1},
+    {type:"mcq",text:"Which is a common key/secret mistake in firmware?",opts:["Unique key per device","Hardcoding keys and pushing code to public repo","Validating certificates","Using signed updates"],answer:1},
+    {type:"mcq",text:"The best summary of device physical security is:",opts:["Physical access never matters","Physical access can bypass software controls, so reduce and protect physical attack paths","Only network threats exist","TLS prevents physical attacks"],answer:1},
+    /* Written */
+    {type:"essay",text:"List 5 common firmware weaknesses and explain one of them.",model:"5 common firmware weaknesses: (1) Hardcoded secrets – passwords/keys embedded in source code that can be extracted from the binary. (2) Unsafe defaults – e.g., a shared default admin password on all devices. (3) No input validation – accepting any command value without range/type checks. (4) Debug ports left open – UART/JTAG enabled in production, allowing direct memory access. (5) No secure boot – device will run any firmware, including malicious ones. Explanation of hardcoded secrets: if an attacker extracts the firmware binary and finds a Wi-Fi password or API key hardcoded inside, they can use it to compromise every device using that firmware."},
+    {type:"essay",text:"Give 3 examples of physical access threats in IoT devices.",model:"1. Reading flash memory to extract firmware and secret keys (Wi-Fi password, tokens, certificates). 2. Using UART/JTAG debug ports to bypass protections, dump memory, or rewrite firmware. 3. Hardware tampering such as modifying sensor wires to inject false readings, or performing a factory reset to re-onboard the device under attacker control."},
+    {type:"essay",text:"Explain the 3 goals of secure storage (confidentiality, integrity, access control) with one example each.",model:"Confidentiality: secrets must not be readable by unauthorized parties. Example: the device private key is encrypted in flash so an attacker cannot extract it. Integrity: stored data must not be changed silently. Example: a config file is hash-verified on boot so tampering is detected and rejected. Access control: only authorized firmware modules can access stored secrets. Example: only the OTA update module can write to the firmware partition; normal application code cannot read private keys directly."},
+    {type:"essay",text:"Write a device hardening checklist with at least 8 items.",model:"1. Disable UART/JTAG debug ports in production firmware. 2. Enable secure boot to verify firmware signature before execution. 3. Use unique per-device credentials (not shared defaults). 4. Remove all hardcoded passwords, keys, and tokens from source code. 5. Enable rollback protection to block downgrading to old vulnerable versions. 6. Validate all external inputs (type, range, format). 7. Apply safe defaults — deny remote commands unless explicitly allowed. 8. Disable or remove all unnecessary services and open ports. 9. Enable security event logging (auth failures, reboots, config changes). 10. Encrypt sensitive data stored in flash (keys, user data)."},
+    {type:"essay",text:"Explain why security event logging is important, and give 3 events you would log.",model:"Security event logging creates an audit trail that lets teams detect, investigate, and respond to attacks and failures. Without logs, an incident may go unnoticed or be impossible to reconstruct. Three important events to log: (1) Authentication failures – indicates brute-force or credential-stuffing attempts. (2) Firmware update attempts (success or failure) – tracks whether legitimate or malicious updates were applied. (3) Device reboots or crashes – unexpected reboots may indicate a DoS attack, exploitation, or hardware fault."}
+  ]
+},
+{
+  id:"t6",
+  title:"Tutorial 6: Secure OTA Updates & Lifecycle Management",
+  subtitle:"ITS804/ITN804 – Spring 2026",
+  questions:[
+    {type:"mcq",text:"OTA stands for:",opts:["On-Time Access","Over-The-Air update","Open Token Authentication","Offline Transfer Algorithm"],answer:1},
+    {type:"mcq",text:"The main reason IoT devices need OTA updates is:",opts:["To increase screen size","To patch bugs and vulnerabilities after deployment","To remove encryption","To avoid using Wi-Fi"],answer:1},
+    {type:"mcq",text:"A common IoT lifecycle stage is:",opts:["Wallpaper change","Manufacturing/Factory provisioning","Gaming mode","Video rendering"],answer:1},
+    {type:"mcq",text:"Which is part of the IoT lifecycle?",opts:["Design & development","Operation","Maintenance/OTA updates","All of the above"],answer:3},
+    {type:"mcq",text:"OTA is hard in IoT mainly because devices can be:",opts:["Always connected and plugged in","Offline and battery-powered","Only in data centers","All the same hardware"],answer:1},
+    {type:"mcq",text:"One OTA challenge related to reliability is:",opts:["Too much RAM","Power loss during update","Too many keyboards","Fast internet"],answer:1},
+    {type:"mcq",text:"\"Bricking\" means:",opts:["Faster boot","Device becomes unusable after update","More storage","Better encryption"],answer:1},
+    {type:"mcq",text:"A malicious update risk means:",opts:["Update is too small","Attacker installs fake firmware","Device logs too much","Broker is slow"],answer:1},
+    {type:"mcq",text:"A rollback attack means:",opts:["Update to newer version","Forcing device to install older vulnerable firmware","Encrypting firmware","Increasing battery life"],answer:1},
+    {type:"mcq",text:"The secure OTA pipeline order is best described as:",opts:["Install → verify → sign → build","Build → sign → distribute → verify → install → report","Verify → build → install → report","Sign → distribute → build → install"],answer:1},
+    {type:"mcq",text:"Which step proves the firmware came from the real manufacturer?",opts:["Distribute","Sign","Install","Report"],answer:1},
+    {type:"mcq",text:"TLS mainly protects:",opts:["Firmware authenticity only","Data in transit (confidentiality/integrity)","Device hardware","Battery health"],answer:1},
+    {type:"mcq",text:"Even with TLS, the device must still verify firmware because:",opts:["TLS is slow","TLS does not prove the firmware file is from the manufacturer","TLS changes version numbers","TLS blocks rollback automatically"],answer:1},
+    {type:"mcq",text:"Rollback protection is mainly to:",opts:["Allow downgrades","Block installing older versions","Increase file size","Remove signatures"],answer:1},
+    {type:"mcq",text:"A simple rollback rule is:",opts:["new_version ≤ current_version allowed","new_version must be different","new_version > current_version required","version doesn't matter"],answer:2},
+    {type:"mcq",text:"A/B updates help reliability because they:",opts:["Remove encryption","Keep a working firmware slot while installing new one","Disable logging","Avoid signing"],answer:1},
+    {type:"mcq",text:"A recovery mode/image is useful because it:",opts:["Makes MQTT faster","Lets device boot safely if update fails","Increases Wi-Fi range","Removes keys"],answer:1},
+    {type:"mcq",text:"Staged rollout (canary) means:",opts:["Update everyone at the same time","Update a small percentage first and monitor","Never update devices","Only update offline devices"],answer:1},
+    {type:"mcq",text:"A key benefit of staged rollout is:",opts:["Bigger firmware files","Reducing fleet-wide failure risk","Removing authentication","Faster bricking"],answer:1},
+    {type:"mcq",text:"A rollout should be paused if:",opts:["Success rate is high","Failure rate is too high","Firmware is signed","Version increases"],answer:1},
+    {type:"mcq",text:"Vulnerability management means:",opts:["Ignore CVEs","Track, patch, and verify fixes across devices","Disable updates","Use weak passwords"],answer:1},
+    {type:"mcq",text:"SBOM is best described as:",opts:["A sensor type","Software Bill of Materials (list of components/libraries)","A Wi-Fi protocol","A bootloader"],answer:1},
+    {type:"mcq",text:"SBOM helps security because it:",opts:["Encrypts firmware automatically","Helps identify affected devices when a library vulnerability appears","Stops DoS attacks","Replaces signatures"],answer:1},
+    {type:"mcq",text:"End-of-life decommissioning should include:",opts:["Leaving keys active forever","Revoking credentials and wiping sensitive data","Disabling all validation","Publishing private keys"],answer:1},
+    {type:"mcq",text:"The best device rule is to install an update only if:",opts:["It is newer in size","Verification passes (signature/HMAC + hash + version policy)","It has a nice name","The network is fast"],answer:1},
+    /* Written */
+    {type:"essay",text:"List the main IoT lifecycle stages and explain why security must cover all stages.",model:"Main IoT lifecycle stages: (1) Design & Development – choose secure protocols, plan threat models. (2) Manufacturing/Factory Provisioning – inject unique device credentials, burn secure boot keys. (3) Deployment & Onboarding – securely register the device with the cloud/backend. (4) Operation – device sends telemetry, receives commands, applies OTA updates. (5) Maintenance – patch vulnerabilities via OTA, rotate credentials. (6) End-of-Life/Decommissioning – revoke credentials, wipe sensitive data before disposal. Security must cover all stages because an attacker can exploit any weak point: a device with no secure boot (stage 1) can run malicious firmware; improper decommissioning (stage 6) can leak keys used by other devices."},
+    {type:"essay",text:"Explain why OTA updates are difficult in IoT (give at least 4 reasons).",model:"1. Connectivity constraints: devices may be offline, on low-bandwidth networks (LoRa/NB-IoT), or behind NAT, making reliable delivery difficult. 2. Power limitations: battery-powered devices may lose power mid-update, causing bricking. 3. Compute/storage limits: small microcontrollers have very little flash/RAM, so download and verification must be done carefully in chunks. 4. Physical inaccessibility: devices are often deployed in remote or hard-to-reach locations, so a failed OTA cannot be easily recovered manually. 5. Reliability requirement: the device must remain functional after the update; any bug in the OTA process could permanently disable a large fleet."},
+    {type:"essay",text:"Explain OTA risks: malicious update, rollback, and bricking (what each means).",model:"Malicious update: an attacker intercepts or injects a fake firmware image, causing the device to run attacker-controlled code. Mitigation: cryptographic signatures and hash verification. Rollback attack: an attacker forces the device to downgrade to an older firmware version that has known, unpatched vulnerabilities. Mitigation: rollback protection (reject any update where new_version ≤ current_version). Bricking: the device becomes permanently unusable after a failed or corrupt update — like a physical 'brick'. Mitigation: A/B partition updates and recovery mode images."},
+    {type:"essay",text:"Explain rollback protection and give one simple version policy rule.",model:"Rollback protection is a mechanism that prevents a device from installing a firmware version that is older than or equal to the currently installed version. This blocks attackers from exploiting known vulnerabilities that have already been patched. Simple version policy rule: the update is only accepted if new_version > current_version. Example in pseudocode: if metadata.version <= current_version: reject update (ROLLBACK_BLOCKED)."},
+    {type:"essay",text:"Explain staged rollout and why it is safer than updating all devices at once.",model:"Staged rollout (also called canary deployment) means releasing a new firmware update to a small percentage of the device fleet first (e.g., 5–10%), monitoring those devices for failures, errors, or unexpected behavior, and only then gradually expanding the rollout to the rest of the fleet. This is safer because: if the new firmware has a critical bug, only a small number of devices are affected, not the entire fleet; the team has time to detect and halt the rollout before widespread bricking or security failure occurs; metrics like success rate and error rate guide the decision to proceed or pause."}
+  ]
+},
+{
+  id:"t7",
+  title:"Tutorial 7: Cloud, API & Mobile App Security",
+  subtitle:"ITS804/ITN804 – Spring 2026",
+  questions:[
+    {type:"mcq",text:"What is the main function of authentication?",opts:["Grant permissions","Verify identity","Encrypt data","Store data"],answer:1},
+    {type:"mcq",text:"Authorization determines:",opts:["Identity","Access rights","Encryption","Storage"],answer:1},
+    {type:"mcq",text:"MQTT is:",opts:["Database","Protocol","Firewall","OS"],answer:1},
+    {type:"mcq",text:"Least privilege means:",opts:["Full access","Minimum access","No access","Admin access"],answer:1},
+    {type:"mcq",text:"API stands for:",opts:["Application Programming Interface","Advanced Protocol Interface","App Process Integration","None"],answer:0},
+    {type:"mcq",text:"HTTPS ensures:",opts:["Speed","Encryption","Storage","Compression"],answer:1},
+    {type:"mcq",text:"Multi-tenancy means:",opts:["Single user","Multiple users sharing system","No users","Offline system"],answer:1},
+    {type:"mcq",text:"Cloud misconfiguration leads to:",opts:["Better security","Vulnerabilities","Faster systems","None"],answer:1},
+    {type:"mcq",text:"RBAC is based on:",opts:["Location","Roles","Time","Data"],answer:1},
+    {type:"mcq",text:"ABAC uses:",opts:["Roles only","Attributes","Passwords","Keys"],answer:1},
+    {type:"mcq",text:"API attacks include:",opts:["Injection","Storage","Printing","None"],answer:0},
+    {type:"mcq",text:"OAuth is used for:",opts:["Storage","Authentication","Networking","Hardware"],answer:1},
+    {type:"mcq",text:"Secure storage requires:",opts:["Encryption","Plain text","Sharing","None"],answer:0},
+    {type:"mcq",text:"Logs help in:",opts:["Ignoring attacks","Monitoring","Deleting data","None"],answer:1},
+    {type:"mcq",text:"Mobile apps should avoid:",opts:["Encryption","Hardcoded secrets","Updates","Security"],answer:1},
+    /* Written */
+    {type:"essay",text:"Explain IoT cloud architecture layers and their security risks.",model:"Typical IoT cloud architecture layers: (1) Device layer – sensors and actuators. Risk: physical tampering, firmware attacks. (2) Network/transport layer – Wi-Fi, cellular, MQTT, HTTP. Risk: eavesdropping, MITM attacks. (3) Cloud/backend layer – APIs, databases, message brokers. Risk: misconfiguration, injection attacks, unauthorized access. (4) Application/dashboard layer – web/mobile apps consuming the API. Risk: broken authentication, insecure data storage, token leakage. (5) Operations layer – monitoring, logging, patch management. Risk: missed alerts, unpatched vulnerabilities. Each layer requires its own security controls (TLS, access control, input validation, logging)."},
+    {type:"essay",text:"Differentiate between authentication and authorization with examples.",model:"Authentication answers 'Who are you?' — it verifies identity. Example: a device presents a client certificate, and the server verifies it against the CA to confirm the device is legitimate. Authorization answers 'What are you allowed to do?' — it determines access rights after identity is confirmed. Example: after authentication, the server checks the device's role: a sensor device may only publish to its own topic, not subscribe to command topics for other devices. Authentication always comes first; authorization uses the verified identity to enforce permissions."},
+    {type:"essay",text:"Discuss API security threats and mitigation techniques.",model:"Common API security threats: (1) Broken Authentication – weak or missing token validation. Mitigation: use OAuth 2.0, JWT with expiry, enforce HTTPS. (2) Injection attacks – malicious SQL/JSON/MQTT payloads. Mitigation: input validation and parameterized queries. (3) Excessive data exposure – API returns more fields than needed. Mitigation: return only required fields (least privilege). (4) Rate limiting bypass – brute force or DoS via API. Mitigation: enforce rate limits per device/user. (5) Broken access control – a device accesses another device's data. Mitigation: enforce per-device authorization checks."},
+    {type:"essay",text:"Explain multi-tenant isolation challenges.",model:"In a multi-tenant IoT cloud, many customers (tenants) share the same infrastructure (servers, databases, message brokers). Challenges: (1) Data isolation – one tenant's device data must never be visible to another. Requires tenant_id tagging on all records and strict query-level filtering. (2) Credential isolation – a compromised device of tenant A must not affect tenant B's devices. (3) Network isolation – MQTT topics must be scoped per tenant to prevent cross-tenant message access. (4) Logging separation – audit logs must clearly attribute events to the correct tenant for compliance. (5) Noisy neighbor – one tenant's heavy load could degrade performance for others."},
+    {type:"essay",text:"Describe importance of audit logging in IoT systems.",model:"Audit logging records a chronological trail of security-relevant events in an IoT system. Its importance: (1) Attack detection – logs of auth failures, unusual traffic spikes, or command anomalies can reveal an ongoing attack. (2) Incident investigation – after a breach, logs let teams reconstruct exactly what happened, when, and which devices were affected. (3) Compliance – regulations often require audit trails showing who accessed what data and when. (4) Operational visibility – logs reveal device health issues (crash loops, failed updates) before they become critical. Essential log fields: timestamp, event_type, device_id, tenant_id, result (success/failure), IP address."}
+  ]
+},
+{
+  id:"t8",
+  title:"Tutorial 8: Monitoring, Incident Response, Privacy & Standards",
+  subtitle:"ITS804/ITN804 – Spring 2026",
+  questions:[
+    {type:"mcq",text:"Monitoring in IoT is important mainly because:",opts:["Devices never fail","Attacks and failures happen after deployment","Encryption is useless","Sensors stop working automatically"],answer:1},
+    {type:"mcq",text:"Which is a device health signal?",opts:["Wallpaper color","Last seen time/heartbeat","Keyboard layout","Screen resolution"],answer:1},
+    {type:"mcq",text:"Which is a device health signal?",opts:["Firmware version","Mouse speed","Font size","Wallpaper"],answer:0},
+    {type:"mcq",text:"A possible sign of device compromise or failure is:",opts:["Stable heartbeat always","Sudden reboot loops or device disappears","More storage","Better Wi-Fi"],answer:1},
+    {type:"mcq",text:"Which is a network anomaly?",opts:["Normal telemetry every 5 seconds","Unusual traffic spike or repeated connection attempts","Normal TLS connection","Normal device sleep mode"],answer:1},
+    {type:"mcq",text:"Which is a cloud/backend anomaly?",opts:["Many 401/403 errors suddenly","A single normal login","A device sending temperature","A user changing phone wallpaper"],answer:0},
+    {type:"mcq",text:"Logging is mainly used to answer:",opts:["What happened and when","What color is the UI","How to build hardware","How to charge battery"],answer:0},
+    {type:"mcq",text:"A good log format for analysis is:",opts:["Random text only","Structured JSON logs","Images","Audio files"],answer:1},
+    {type:"mcq",text:"A good security log should include:",opts:["Passwords","Tokens","Time + event_type + device_id + result","Private keys"],answer:2},
+    {type:"mcq",text:"Which field helps multi-tenant systems avoid data mixing?",opts:["tenant_id","wallpaper_id","font_id","camera_id"],answer:0},
+    {type:"mcq",text:"\"High signal, low noise\" alerting means:",opts:["Many alerts always","Alerts are meaningful and not too frequent","No alerts at all","Alerts only during exams"],answer:1},
+    {type:"mcq",text:"A good alert rule is usually based on:",opts:["One event only","Thresholds and time windows","Device color","Random guessing"],answer:1},
+    {type:"mcq",text:"Incident response \"containment\" means:",opts:["Learning after the incident","Stopping the incident from spreading / reducing damage","Writing code","Creating a new product"],answer:1},
+    {type:"mcq",text:"A containment action in IoT could be:",opts:["Revoking device credentials","Printing passwords to logs","Disabling all TLS","Sharing one key for all devices"],answer:0},
+    {type:"mcq",text:"The correct incident response order is closest to:",opts:["Detect → Contain → Recover → Review","Contain → Ignore → Delete logs","Update wallpaper → reboot","Encrypt → decrypt → encrypt"],answer:0},
+    {type:"mcq",text:"Privacy \"minimization\" means:",opts:["Collect everything","Collect only what is needed","Store data forever","Share data publicly"],answer:1},
+    {type:"mcq",text:"Privacy \"retention\" means:",opts:["Data is deleted immediately always","Define how long data is kept","Data is encrypted","Data is always public"],answer:1},
+    {type:"mcq",text:"Privacy \"transparency\" means:",opts:["Hide what you collect","Tell users what you collect and why","Never show settings","Store tokens in plaintext"],answer:1},
+    {type:"mcq",text:"Privacy \"control\" means:",opts:["Only admins can see data","Users can manage settings and deletion (when possible)","Devices never update","Cloud has no logs"],answer:1},
+    {type:"mcq",text:"Which data is usually considered sensitive?",opts:["Temperature only","Location and video/audio","Device model name only","Firmware version only"],answer:1},
+    {type:"mcq",text:"A privacy impact question is:",opts:["\"Can we collect less data?\"","\"Can we remove TLS?\"","\"Can we share passwords?\"","\"Can we ignore logging?\""],answer:0},
+    {type:"mcq",text:"Standards are mainly used in this course as:",opts:["A checklist/guidance for best practices","A replacement for security","A way to remove monitoring","A tool to store secrets"],answer:0},
+    {type:"mcq",text:"Capstone end-to-end security design should include:",opts:["Only UI design","Identity + secure comms + OTA + logging + privacy","Only device color","Only marketing plan"],answer:1},
+    {type:"mcq",text:"In log analysis, counting auth failures per device is used to detect:",opts:["Battery charging","Possible brute force / password guessing attacks","Screen brightness problems","Faster Wi-Fi"],answer:1},
+    {type:"mcq",text:"A device health dashboard is mainly for:",opts:["Playing videos","Viewing device status (last seen, firmware, failures) quickly","Printing passwords","Removing encryption"],answer:1},
+    /* Written */
+    {type:"essay",text:"List what to monitor in IoT in three categories: device health, network anomalies, cloud anomalies (give 3 examples for each).",model:"Device health: (1) Last seen time/heartbeat – missing heartbeats indicate device is offline or crashed. (2) Firmware version – devices running outdated firmware are vulnerable. (3) Reboot count – sudden reboot loops indicate a crash or exploit. Network anomalies: (1) Unusual traffic spike from a device – may indicate botnet activity or data exfiltration. (2) Repeated connection attempts – brute force or credential stuffing. (3) Unexpected new device connecting – unauthorized device on the network. Cloud anomalies: (1) Surge in 401/403 errors – token expiry or credential attack. (2) API calls at unusual hours from unknown IPs – account compromise. (3) Sudden increase in data volume from one device – possible sensor manipulation or exfiltration."},
+    {type:"essay",text:"Write the essential fields of a good security log entry and explain why 3 of them are important.",model:"Essential log entry fields: timestamp, event_type, device_id, tenant_id, result (success/failure), source_ip, message/details. Why 3 are important: (1) timestamp – enables chronological reconstruction of events during an incident investigation; without it, the order of events is unknown. (2) device_id – identifies exactly which device generated the event, essential for isolating a compromised device. (3) result (success/failure) – multiple consecutive failures are a key indicator of brute-force attacks or credential stuffing and can trigger automated alerts."},
+    {type:"essay",text:"Explain the incident response lifecycle and give 3 containment actions for IoT.",model:"Incident response lifecycle: (1) Detect – identify the incident via monitoring alerts, anomaly detection, or user reports. (2) Contain – stop the incident from spreading and reduce damage. (3) Eradicate – remove the root cause (patch vulnerability, remove malicious firmware). (4) Recover – restore devices to a safe operational state. (5) Review (Post-mortem) – analyze what happened, update playbooks, improve defenses. Three IoT containment actions: (1) Revoke the compromised device's credentials (certificate or PSK) to block further authenticated communication. (2) Quarantine the device by isolating its MQTT topic or VLAN segment. (3) Push an emergency firmware update or force a rollback to the last known-good firmware."},
+    {type:"essay",text:"Explain privacy principles (minimization, retention, transparency, control) with one example for each.",model:"Minimization: collect only the data that is strictly necessary for the service. Example: a temperature monitoring IoT device should not collect or transmit user location data — only the temperature reading is needed. Retention: define how long data is kept and delete it automatically when it is no longer needed. Example: raw telemetry data older than 90 days is automatically purged from the database. Transparency: tell users clearly what data is collected, how it is used, and who can access it. Example: the device companion app shows a plain-language privacy notice explaining that location data is collected and used for geofencing alerts. Control: allow users to manage their data — view, export, or delete it. Example: the user portal has a 'Delete my account and all device data' button that permanently removes all records."},
+    {type:"essay",text:"Explain what SBOM means and why it helps vulnerability management.",model:"SBOM stands for Software Bill of Materials — a complete, machine-readable list of all software components, libraries, and their versions included in a firmware or application. Why it helps vulnerability management: when a new CVE (vulnerability) is published for an open-source library (e.g., OpenSSL), the security team can instantly query the SBOM to find which devices in the fleet are running the affected version, rather than manually auditing all firmware images. This enables rapid, targeted patching — only the affected devices need an update, and the patch can be prioritized based on the CVE severity score."}
+  ]
+}
+];
+
+/* ================================================================
+   STATE
+   ================================================================ */
+let currentSheet = null;
+let questions = [];
+let qi = 0;
+let answers = {};
+let revealed = {};
+let checked = {};
+
+/* ================================================================
+   INIT
+   ================================================================ */
+(function init(){
+  const grid = document.getElementById('sheetGrid');
+  SHEETS.forEach(s=>{
+    const el = document.createElement('div');
+    el.className='sheet-card';
+    el.innerHTML=`<div class="num">${s.id.toUpperCase()}</div><div class="title">${s.title}</div><div class="count">${s.questions.length} questions</div>`;
+    el.onclick=()=>loadSheet(s);
+    grid.appendChild(el);
+  });
+  document.getElementById('quizCard').classList.add('hidden');
+})();
+
+/* ================================================================
+   LOAD SHEET
+   ================================================================ */
+function loadSheet(sheet){
+  currentSheet=sheet;
+  questions=shuffle([...sheet.questions]);
+  qi=0; answers={}; revealed={}; checked={};
+  document.querySelectorAll('.sheet-card').forEach(c=>c.classList.remove('active'));
+  event.currentTarget&&event.currentTarget.classList.add('active');
+  document.getElementById('quizTitle').textContent=sheet.title;
+  document.getElementById('qCountPill').textContent=questions.length+' questions';
+  document.getElementById('quizCard').classList.remove('hidden');
+  document.getElementById('resultsView').classList.add('hidden');
+  document.getElementById('questionView').classList.remove('hidden');
+  renderQ();
+  document.getElementById('quizCard').scrollIntoView({behavior:'smooth'});
+}
+
+/* ================================================================
+   SHUFFLE
+   ================================================================ */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* ================================================================
+   RENDER QUESTION
+   ================================================================ */
+function renderQ(){
+  const q=questions[qi];
+  const total=questions.length;
+
+  // progress
+  const done=Object.keys(checked).length+Object.keys(revealed).length;
+  const pct=Math.round((done/total)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressPct').textContent=pct+'%';
+
+  // nav counter
+  document.getElementById('navCounter').textContent=(qi+1)+' / '+total;
+
+  // badge & num
+  const badge=document.getElementById('qTypeBadge');
+  if(q.type==='mcq'){badge.textContent='MCQ';badge.className='q-type-badge q-type-mcq';}
+  else if(q.type==='essay'){badge.textContent='Written';badge.className='q-type-badge q-type-essay';}
+  else{badge.textContent='Code Analysis';badge.className='q-type-badge q-type-essay';}
+
+  document.getElementById('qNum').textContent='Question '+(qi+1)+' of '+total;
+  document.getElementById('qText').textContent=q.text;
+
+  // code block
+  const codeDiv=document.getElementById('codeDisplay');
+  if(q.code){
+    codeDiv.classList.remove('hidden');
+    codeDiv.innerHTML=`<div class="code-block"><code>${highlightCode(q.code)}</code></div>`;
+  }else{codeDiv.classList.add('hidden');}
+
+  // areas
+  document.getElementById('optionsArea').classList.add('hidden');
+  document.getElementById('essayArea').classList.add('hidden');
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('modelAnswer').classList.add('hidden');
+
+  const isChecked=checked[qi]!==undefined;
+  const isRevealed=revealed[qi];
+
+  if(q.type==='mcq'){
+    const area=document.getElementById('optionsArea');
+    area.classList.remove('hidden');
+    area.innerHTML='';
+    const letters=['A','B','C','D'];
+    (q.type==='mcq'?q.opts:[]).forEach((opt,i)=>{
+      const div=document.createElement('div');
+      div.className='opt'+(isChecked?(' disabled'+(i===q.answer?' revealed-correct':'')+(i===answers[qi]&&i!==q.answer?' wrong':'')):'');
+      if(isChecked&&i===q.answer) div.className='opt correct disabled';
+      if(isChecked&&i===answers[qi]&&i!==q.answer) div.className+=' wrong';
+      div.innerHTML=`<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+      if(!isChecked){div.onclick=()=>selectOpt(i);}
+      area.appendChild(div);
+    });
+    if(isChecked) renderFeedback(answers[qi]===q.answer);
+  }else{
+    const area=document.getElementById('essayArea');
+    area.classList.remove('hidden');
+    const ta=document.getElementById('essayInput');
+    ta.value=answers[qi]||'';
+    ta.disabled=isRevealed;
+    if(isRevealed){
+      document.getElementById('modelAnswerText').textContent=q.model;
+      document.getElementById('modelAnswer').classList.remove('hidden');
+    }
+  }
+
+  // buttons
+  document.getElementById('btnCheck').classList.toggle('hidden',q.type!=='mcq'||isChecked);
+  document.getElementById('btnReveal').classList.toggle('hidden',q.type==='mcq'||isRevealed);
+  document.getElementById('btnPrev').disabled=qi===0;
+  document.getElementById('btnNext').classList.toggle('hidden',qi===total-1);
+  document.getElementById('btnFinish').classList.toggle('hidden',qi!==total-1);
+  document.getElementById('btnNext').disabled=false;
+}
+
+/* ================================================================
+   SELECT OPTION
+   ================================================================ */
+function selectOpt(i){
+  if(checked[qi]!==undefined) return;
+  answers[qi]=i;
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach((o,j)=>{
+    o.classList.remove('correct','wrong');
+    if(j===i) o.style.borderColor='#2563eb';else o.style.borderColor='';
+  });
+}
+
+/* ================================================================
+   CHECK ANSWER
+   ================================================================ */
+function checkAnswer(){
+  const q=questions[qi];
+  if(q.type!=='mcq') return;
+  if(answers[qi]===undefined){showToast('Please select an option first');return;}
+  checked[qi]=true;
+  renderQ();
+}
+
+function renderFeedback(ok){
+  const fb=document.getElementById('feedback');
+  fb.classList.remove('hidden','correct','wrong');
+  fb.classList.add(ok?'correct':'wrong');
+  fb.innerHTML=ok?'✓ Correct! Well done.':'✗ Incorrect. The correct answer is highlighted above.';
+}
+
+/* ================================================================
+   ESSAY REVEAL
+   ================================================================ */
+function revealEssay(){
+  const q=questions[qi];
+  answers[qi]=document.getElementById('essayInput').value;
+  revealed[qi]=true;
+  renderQ();
+}
+
+/* ================================================================
+   NAV
+   ================================================================ */
+function prevQ(){if(qi>0){qi--;renderQ();}}
+function nextQ(){if(qi<questions.length-1){qi++;renderQ();}}
+
+/* ================================================================
+   RESULTS
+   ================================================================ */
+function showResults(){
+  const total=questions.length;
+  let correct=0,wrong=0,skip=0;
+  const reviewItems=[];
+
+  questions.forEach((q,i)=>{
+    if(q.type==='mcq'){
+      if(checked[i]!==undefined){
+        if(answers[i]===q.answer){correct++;reviewItems.push({ok:true,text:q.text.substring(0,80),ans:'Your answer: '+q.opts[answers[i]]});}
+        else{wrong++;reviewItems.push({ok:false,text:q.text.substring(0,80),ans:'Your answer: '+(answers[i]!==undefined?q.opts[answers[i]]:'—')+' | Correct: '+q.opts[q.answer]});}
+      }else{skip++;reviewItems.push({ok:false,text:q.text.substring(0,80),ans:'Not answered'});}
+    }else{
+      if(revealed[i]){correct++;reviewItems.push({ok:true,text:q.text.substring(0,80),ans:'Model answer reviewed'});}
+      else{skip++;reviewItems.push({ok:false,text:q.text.substring(0,80),ans:'Skipped / not reviewed'});}
+    }
+  });
+
+  const score=correct;
+  const pct=Math.round((score/total)*100);
+
+  document.getElementById('questionView').classList.add('hidden');
+  document.getElementById('resultsView').classList.remove('hidden');
+  document.getElementById('scoreBig').textContent=score;
+  document.getElementById('scoreTotal').textContent='/ '+total;
+  document.getElementById('statCorrect').textContent=correct;
+  document.getElementById('statWrong').textContent=wrong;
+  document.getElementById('statSkip').textContent=skip;
+
+  // arc
+  const circumference=327;
+  const offset=circumference-(circumference*(pct/100));
+  setTimeout(()=>{
+    const arc=document.getElementById('scoreArc');
+    arc.style.strokeDashoffset=offset;
+    arc.style.stroke=pct>=80?'#16a34a':pct>=60?'#d97706':'#dc2626';
+  },100);
+
+  let grade,sub;
+  if(pct>=90){grade='Excellent ★★★';sub='Outstanding performance!';}
+  else if(pct>=80){grade='Very Good ★★';sub='Great work, keep it up.';}
+  else if(pct>=70){grade='Good ★';sub='Solid understanding, review weak areas.';}
+  else if(pct>=60){grade='Pass';sub='You passed, but more revision is recommended.';}
+  else{grade='Needs Revision';sub='Review the material and try again.';}
+
+  document.getElementById('gradeLabel').textContent=grade+' ('+pct+'%)';
+  document.getElementById('gradeSub').textContent=sub;
+
+  const rl=document.getElementById('reviewList');
+  rl.innerHTML='';
+  reviewItems.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='review-item '+(r.ok?'r-ok':'r-bad');
+    div.innerHTML=`<span class="review-icon">${r.ok?'✓':'✗'}</span><div><div class="review-q">${r.text}${r.text.length>=80?'...':''}</div><div class="review-ans">${r.ans}</div></div>`;
+    rl.appendChild(div);
+  });
+
+  // update progress to 100%
+  document.getElementById('progressFill').style.width='100%';
+  document.getElementById('progressPct').textContent='100%';
+
+  document.getElementById('resultsView').scrollIntoView({behavior:'smooth'});
+}
+
+/* ================================================================
+   RESTART / BACK
+   ================================================================ */
+function restartSameSheet(){
+  loadSheet(currentSheet);
+}
+function backToMenu(){
+  document.getElementById('quizCard').classList.add('hidden');
+  document.getElementById('sheetGrid').scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.sheet-card').forEach(c=>c.classList.remove('active'));
+}
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ================================================================
+   CODE HIGHLIGHT (simple)
+   ================================================================ */
+function highlightCode(code){
+  const esc=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc
+    .replace(/(#[^\n]*)/g,'<span class="cmt">$1</span>')
+    .replace(/\b(import|from|def|return|try|except|if|else|elif|not|in|and|or|for|while|with|as|True|False|None|break|continue|print|open|str|int)\b/g,'<span class="kw">$1</span>')
+    .replace(/"([^"]*?)"/g,'<span class="str">"$1"</span>')
+    .replace(/'([^']*?)'/g,'<span class="str">\'$1\'</span>')
+    .replace(/\b(\d+)\b/g,'<span class="num">$1</span>');
+}
+</script>
+</body>
+</html>
